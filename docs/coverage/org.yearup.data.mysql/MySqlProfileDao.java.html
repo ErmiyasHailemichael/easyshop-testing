@@ -64,11 +64,11 @@ public class MySqlProfileDao extends MySqlDaoBase implements ProfileDao
             {
 <span class="nc" id="L65">                return mapRow(row);</span>
             }
-        }
+<span class="nc bnc" id="L67" title="All 2 branches missed.">        }</span>
 <span class="nc" id="L68">        catch (SQLException e)</span>
         {
 <span class="nc" id="L70">            throw new RuntimeException(e);</span>
-        }
+<span class="nc" id="L71">        }</span>
 
 <span class="nc" id="L73">        return null;</span>
     }
@@ -99,7 +99,7 @@ public class MySqlProfileDao extends MySqlDaoBase implements ProfileDao
 <span class="nc" id="L99">        catch (SQLException e)</span>
         {
 <span class="nc" id="L101">            throw new RuntimeException(e);</span>
-        }
+<span class="nc" id="L102">        }</span>
 <span class="nc" id="L103">    }</span>
 
     private Profile mapRow(ResultSet row) throws SQLException

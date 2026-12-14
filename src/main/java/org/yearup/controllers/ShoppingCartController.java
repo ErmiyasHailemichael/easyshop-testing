@@ -18,6 +18,7 @@ import org.springframework.web.server.ResponseStatusException;
 import org.yearup.data.ProductDao;
 import org.yearup.data.ShoppingCartDao;
 import org.yearup.data.UserDao;
+import org.yearup.models.Product;
 import org.yearup.models.ShoppingCart;
 import org.yearup.models.ShoppingCartItem;
 import org.yearup.models.User;
@@ -79,11 +80,28 @@ public class ShoppingCartController
             User user = userDao.getByUserName(userName);
             int userId = user.getId();
 
+            Product product = productDao.getById(productId);
+            if (product == null)
+            {
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Product not found");
+            }
+
+            ShoppingCartItem current = shoppingCartDao.getByUserId(userId).get(productId);
+            int inCart = current == null ? 0 : current.getQuantity();
+            if (inCart + 1 > product.getStock())
+            {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Not enough stock");
+            }
+
             // add the product to the cart
             shoppingCartDao.addItemToCart(userId, productId);
 
             // return the updated cart
             return shoppingCartDao.getByUserId(userId);
+        }
+        catch(ResponseStatusException e)
+        {
+            throw e;
         }
         catch(Exception e)
         {
@@ -99,10 +117,17 @@ public class ShoppingCartController
                                             @RequestBody ShoppingCartItem item,
                                             Principal principal)
     {
-                if (item.getQuantity() < 0)
+        if (item.getQuantity() < 0)
         {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Quantity cannot be negative");
         }
+
+        Product product = productDao.getById(productId);
+        if (product != null && item.getQuantity() > product.getStock())
+        {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Not enough stock");
+        }
+
         try
         {
             // get the currently logged in username

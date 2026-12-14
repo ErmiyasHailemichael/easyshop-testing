@@ -87,8 +87,8 @@ public class User {
 <span class="nc bnc" id="L87" title="All 2 branches missed.">      if (this == o) return true;</span>
 <span class="nc bnc" id="L88" title="All 4 branches missed.">      if (o == null || getClass() != o.getClass()) return false;</span>
 <span class="nc" id="L89">      User user = (User) o;</span>
-<span class="nc bnc" id="L90" title="All 2 branches missed.">      return id == user.id &amp;&amp;</span>
-<span class="nc bnc" id="L91" title="All 2 branches missed.">              activated == user.activated &amp;&amp;</span>
+<span class="nc bnc" id="L90" title="All 4 branches missed.">      return id == user.id &amp;&amp;</span>
+              activated == user.activated &amp;&amp;
 <span class="nc bnc" id="L92" title="All 2 branches missed.">              Objects.equals(username, user.username) &amp;&amp;</span>
 <span class="nc bnc" id="L93" title="All 2 branches missed.">              Objects.equals(password, user.password) &amp;&amp;</span>
 <span class="nc bnc" id="L94" title="All 2 branches missed.">              Objects.equals(authorities, user.authorities);</span>
@@ -102,10 +102,10 @@ public class User {
    @Override
    public String toString() {
 <span class="nc" id="L104">      return &quot;User{&quot; +</span>
-<span class="nc" id="L105">              &quot;id=&quot; + id +</span>
-<span class="nc" id="L106">              &quot;, username='&quot; + username + '\'' +</span>
-<span class="nc" id="L107">              &quot;, activated=&quot; + activated +</span>
-<span class="nc" id="L108">              &quot;, authorities=&quot; + authorities +</span>
+              &quot;id=&quot; + id +
+              &quot;, username='&quot; + username + '\'' +
+              &quot;, activated=&quot; + activated +
+              &quot;, authorities=&quot; + authorities +
               '}';
    }
 

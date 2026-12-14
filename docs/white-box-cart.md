@@ -6,7 +6,7 @@ Run with: mvn test -Dtest=CheckoutTest
 
 | Test | What it covers | Technique | Result |
 |---|---|---|---|
-| checkout_emptyCart_addsNoLineItems | Loop runs 0 times | Loop | Pass |
+| checkout_emptyCart_isRejected | Empty cart is rejected before the loop | Branch | Pass |
 | checkout_oneItem_usesProfileAddressAndClearsCart | Loop runs once, normal path | Loop, statement | Pass |
 | checkout_threeItems_addsThreeLineItems | Loop runs 3 times | Loop | Pass |
 | checkout_databaseError_returns500AndKeepsCart | catch block | Branch | Pass |
@@ -18,11 +18,11 @@ Run with: mvn test -Dtest=CheckoutTest
 Total: 8 run, 8 passed, 0 failed.
 
 ## Coverage
-OrdersController: 100% instructions (110 of 110), 100% branches (2 of 2), 32 of 32 lines.
+OrdersController: 100% instructions (123 of 123), 100% branches (4 of 4), 36 of 36 lines.
 Overall project coverage is low because these tests target only checkout and cart total.
 Full report: coverage/index.html
 
 ## Observation
-The API creates an order even when the cart is empty. The empty-cart test passes because it only checks that no line items are added.
+An empty cart is now rejected (DEF-004), so the checkout loop is tested with 1 and 3 items.
 
 ![OrdersController coverage](coverage-orders.png)

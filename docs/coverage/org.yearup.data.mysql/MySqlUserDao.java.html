@@ -64,12 +64,12 @@ public class MySqlUserDao extends MySqlDaoBase implements UserDao
             {
 <span class="nc" id="L65">                User user = mapRow(row);</span>
 <span class="nc" id="L66">                users.add(user);</span>
-            }
+<span class="nc" id="L67">            }</span>
         }
 <span class="nc" id="L69">        catch (SQLException e)</span>
         {
 <span class="nc" id="L71">            throw new RuntimeException(e);</span>
-        }
+<span class="nc" id="L72">        }</span>
 
 <span class="nc" id="L74">        return users;</span>
     }
@@ -90,11 +90,11 @@ public class MySqlUserDao extends MySqlDaoBase implements UserDao
 <span class="nc" id="L90">                User user = mapRow(row);</span>
 <span class="nc" id="L91">                return user;</span>
             }
-        }
+<span class="nc bnc" id="L93" title="All 2 branches missed.">        }</span>
 <span class="nc" id="L94">        catch (SQLException e)</span>
         {
 <span class="nc" id="L96">            throw new RuntimeException(e);</span>
-        }
+<span class="nc" id="L97">        }</span>
 <span class="nc" id="L98">        return null;</span>
     }
 
@@ -117,11 +117,11 @@ public class MySqlUserDao extends MySqlDaoBase implements UserDao
 <span class="nc" id="L117">                User user = mapRow(row);</span>
 <span class="nc" id="L118">                return user;</span>
             }
-        }
+<span class="nc bnc" id="L120" title="All 2 branches missed.">        }</span>
 <span class="nc" id="L121">        catch (SQLException e)</span>
         {
 <span class="nc" id="L123">            System.out.println(e);</span>
-        }
+<span class="nc" id="L124">        }</span>
 
 <span class="nc" id="L126">        return null;</span>
     }

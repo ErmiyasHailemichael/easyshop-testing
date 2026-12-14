@@ -66,16 +66,16 @@ class CheckoutTest {
     }
 
     // Loop testing: zero, one and many passes
-    @Test
-    void checkout_emptyCart_addsNoLineItems() {
+     @Test
+    void checkout_emptyCart_isRejected() {
         givenUserWithCart(0);
-        when(orderDao.createOrder(any())).thenAnswer(call -> call.getArgument(0));
 
-        controller.checkout(principal);
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                () -> controller.checkout(principal));
 
-        verifyLineItems(0);
+        assertEquals(HttpStatus.BAD_REQUEST, error.getStatus());
+        verify(orderDao, never()).createOrder(any());
     }
-
     @Test
     void checkout_oneItem_usesProfileAddressAndClearsCart() {
         givenUserWithCart(1);

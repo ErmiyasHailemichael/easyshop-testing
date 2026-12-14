@@ -53,6 +53,9 @@ public class OrdersController {
 
             ShoppingCart cart = shoppingCartDao.getByUserId(userId);
             Profile profile = profileDao.getByUserId(userId);
+                        if (cart.getItems().isEmpty()) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Cart is empty");
+            }
 
             Order order = new Order();
             order.setUserId(userId);
@@ -78,7 +81,8 @@ public class OrdersController {
             shoppingCartDao.clearCart(userId);
 
             return createdOrder;
-
+                    } catch (ResponseStatusException e) {
+            throw e;
         } catch (Exception e) {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
                     "Error during checkout");

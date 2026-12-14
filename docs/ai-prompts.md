@@ -6,7 +6,7 @@ AI tool: Gemini
 - Context provided: OrdersController.java, CheckoutTest.java, JaCoCo result of 100% line and branch coverage.
 - How I used the response: I followed the suggestion of the ai prompt result and  added two tests, checkout_lineItem_passesExactValues and checkout_setsCompleteOrderHeader.
 - Accepted: finding 2 (check exact line item values) and finding 3 (check the order header), because a wrong value could pass the old tests.
-- Deferred: findings 1, 4, 5 and 6, because of limited time. Finding 4 (an empty cart creates an order) is a known open issue
+- Deferred: findings 1, 4, 5 and 6, because of limited time. Finding 4 (an empty cart creates an order) was fixed later as DEF-004
 - Rejected: none
 - Result: 8 tests run, 8 passed
 

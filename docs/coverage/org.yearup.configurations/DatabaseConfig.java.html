@@ -18,10 +18,10 @@ public class DatabaseConfig
     }
 
     @Autowired
-<span class="nc" id="L21">    public DatabaseConfig(@Value(&quot;${datasource.url}&quot;) String url,</span>
+    public DatabaseConfig(@Value(&quot;${datasource.url}&quot;) String url,
                           @Value(&quot;${datasource.username}&quot;) String username,
                           @Value(&quot;${datasource.password}&quot;) String password)
-    {
+<span class="nc" id="L24">    {</span>
 <span class="nc" id="L25">        basicDataSource = new BasicDataSource();</span>
 <span class="nc" id="L26">        basicDataSource.setUrl(url);</span>
 <span class="nc" id="L27">        basicDataSource.setUsername(username);</span>

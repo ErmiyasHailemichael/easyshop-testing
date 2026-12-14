@@ -35,7 +35,7 @@ public class MySqlCategoryDao extends MySqlDaoBase implements CategoryDao
 <span class="nc" id="L35">        catch (SQLException e)</span>
         {
 <span class="nc" id="L37">            throw new RuntimeException(e);</span>
-        }
+<span class="nc" id="L38">        }</span>
 
 <span class="nc" id="L40">        return categories;</span>
     }
@@ -56,12 +56,12 @@ public class MySqlCategoryDao extends MySqlDaoBase implements CategoryDao
                 {
 <span class="nc" id="L57">                    return mapRow(row);</span>
                 }
-            }
-<span class="nc bnc" id="L60" title="All 2 branches missed.">        }</span>
+<span class="nc bnc" id="L59" title="All 2 branches missed.">            }</span>
+<span class="nc bnc" id="L60" title="All 4 branches missed.">        }</span>
 <span class="nc" id="L61">        catch (SQLException e)</span>
         {
 <span class="nc" id="L63">            throw new RuntimeException(e);</span>
-        }
+<span class="nc" id="L64">        }</span>
 
 <span class="nc" id="L66">        return null;</span>
     }
@@ -86,12 +86,12 @@ public class MySqlCategoryDao extends MySqlDaoBase implements CategoryDao
 <span class="nc" id="L86">                    int categoryId = generatedKeys.getInt(1);</span>
 <span class="nc" id="L87">                    return getById(categoryId);</span>
                 }
-            }
-<span class="nc bnc" id="L90" title="All 2 branches missed.">        }</span>
+<span class="nc bnc" id="L89" title="All 2 branches missed.">            }</span>
+<span class="nc bnc" id="L90" title="All 4 branches missed.">        }</span>
 <span class="nc" id="L91">        catch (SQLException e)</span>
         {
 <span class="nc" id="L93">            throw new RuntimeException(e);</span>
-        }
+<span class="nc" id="L94">        }</span>
 
 <span class="nc" id="L96">        return null;</span>
     }
@@ -113,7 +113,7 @@ public class MySqlCategoryDao extends MySqlDaoBase implements CategoryDao
 <span class="nc" id="L113">        catch (SQLException e)</span>
         {
 <span class="nc" id="L115">            throw new RuntimeException(e);</span>
-        }
+<span class="nc" id="L116">        }</span>
 <span class="nc" id="L117">    }</span>
 
     @Override
@@ -130,7 +130,7 @@ public class MySqlCategoryDao extends MySqlDaoBase implements CategoryDao
 <span class="nc" id="L130">        catch (SQLException e)</span>
         {
 <span class="nc" id="L132">            throw new RuntimeException(e);</span>
-        }
+<span class="nc" id="L133">        }</span>
 <span class="nc" id="L134">    }</span>
 
     private Category mapRow(ResultSet row) throws SQLException
@@ -140,11 +140,11 @@ public class MySqlCategoryDao extends MySqlDaoBase implements CategoryDao
 <span class="nc" id="L140">        String description = row.getString(&quot;description&quot;);</span>
 
 <span class="nc" id="L142">        Category category = new Category()</span>
-        {{
+<span class="nc" id="L143">        {{</span>
 <span class="nc" id="L144">            setCategoryId(categoryId);</span>
 <span class="nc" id="L145">            setName(name);</span>
 <span class="nc" id="L146">            setDescription(description);</span>
-        }};
+<span class="nc" id="L147">        }};</span>
 
 <span class="nc" id="L149">        return category;</span>
     }

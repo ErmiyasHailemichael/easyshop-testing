@@ -34,10 +34,10 @@ public class OrdersController {
     private ProfileDao profileDao;
 
     @Autowired
-<span class="fc" id="L37">    public OrdersController(OrderDao orderDao,</span>
+    public OrdersController(OrderDao orderDao,
                             ShoppingCartDao shoppingCartDao,
                             UserDao userDao,
-                            ProfileDao profileDao) {
+<span class="fc" id="L40">                            ProfileDao profileDao) {</span>
 <span class="fc" id="L41">        this.orderDao = orderDao;</span>
 <span class="fc" id="L42">        this.shoppingCartDao = shoppingCartDao;</span>
 <span class="fc" id="L43">        this.userDao = userDao;</span>
@@ -53,35 +53,39 @@ public class OrdersController {
 
 <span class="fc" id="L54">            ShoppingCart cart = shoppingCartDao.getByUserId(userId);</span>
 <span class="fc" id="L55">            Profile profile = profileDao.getByUserId(userId);</span>
-
-<span class="fc" id="L57">            Order order = new Order();</span>
-<span class="fc" id="L58">            order.setUserId(userId);</span>
-<span class="fc" id="L59">            order.setOrderDate(LocalDate.now());</span>
-<span class="fc" id="L60">            order.setShippingAddress(profile.getAddress());</span>
-<span class="fc" id="L61">            order.setCity(profile.getCity());</span>
-<span class="fc" id="L62">            order.setState(profile.getState());</span>
-<span class="fc" id="L63">            order.setZip(profile.getZip());</span>
-<span class="fc" id="L64">            order.setShippingAmount(BigDecimal.ZERO);</span>
-
-<span class="fc" id="L66">            Order createdOrder = orderDao.createOrder(order);</span>
-
-<span class="fc bfc" id="L68" title="All 2 branches covered.">            for (ShoppingCartItem cartItem : cart.getItems().values()) {</span>
-<span class="fc" id="L69">                orderDao.addLineItem(</span>
-<span class="fc" id="L70">                        createdOrder.getOrderId(),</span>
-<span class="fc" id="L71">                        cartItem.getProductId(),</span>
-<span class="fc" id="L72">                        cartItem.getProduct().getPrice(),</span>
-<span class="fc" id="L73">                        cartItem.getQuantity(),</span>
-<span class="fc" id="L74">                        cartItem.getDiscountPercent()</span>
-                );
+<span class="fc bfc" id="L56" title="All 2 branches covered.">                        if (cart.getItems().isEmpty()) {</span>
+<span class="fc" id="L57">                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, &quot;Cart is empty&quot;);</span>
             }
 
-<span class="fc" id="L78">            shoppingCartDao.clearCart(userId);</span>
+<span class="fc" id="L60">            Order order = new Order();</span>
+<span class="fc" id="L61">            order.setUserId(userId);</span>
+<span class="fc" id="L62">            order.setOrderDate(LocalDate.now());</span>
+<span class="fc" id="L63">            order.setShippingAddress(profile.getAddress());</span>
+<span class="fc" id="L64">            order.setCity(profile.getCity());</span>
+<span class="fc" id="L65">            order.setState(profile.getState());</span>
+<span class="fc" id="L66">            order.setZip(profile.getZip());</span>
+<span class="fc" id="L67">            order.setShippingAmount(BigDecimal.ZERO);</span>
 
-<span class="fc" id="L80">            return createdOrder;</span>
+<span class="fc" id="L69">            Order createdOrder = orderDao.createOrder(order);</span>
 
-<span class="fc" id="L82">        } catch (Exception e) {</span>
-<span class="fc" id="L83">            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,</span>
-<span class="fc" id="L84">                    &quot;Error during checkout&quot;);</span>
+<span class="fc bfc" id="L71" title="All 2 branches covered.">            for (ShoppingCartItem cartItem : cart.getItems().values()) {</span>
+<span class="fc" id="L72">                orderDao.addLineItem(</span>
+<span class="fc" id="L73">                        createdOrder.getOrderId(),</span>
+<span class="fc" id="L74">                        cartItem.getProductId(),</span>
+<span class="fc" id="L75">                        cartItem.getProduct().getPrice(),</span>
+<span class="fc" id="L76">                        cartItem.getQuantity(),</span>
+<span class="fc" id="L77">                        cartItem.getDiscountPercent()</span>
+                );
+<span class="fc" id="L79">            }</span>
+
+<span class="fc" id="L81">            shoppingCartDao.clearCart(userId);</span>
+
+<span class="fc" id="L83">            return createdOrder;</span>
+<span class="fc" id="L84">                    } catch (ResponseStatusException e) {</span>
+<span class="fc" id="L85">            throw e;</span>
+<span class="fc" id="L86">        } catch (Exception e) {</span>
+<span class="fc" id="L87">            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,</span>
+                    &quot;Error during checkout&quot;);
         }
     }
 }

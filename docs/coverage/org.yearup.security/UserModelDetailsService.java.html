@@ -44,7 +44,7 @@ public class UserModelDetailsService implements UserDetailsService {
 <span class="nc" id="L44">                .collect(Collectors.toList());</span>
 <span class="nc" id="L45">        return new org.springframework.security.core.userdetails.User(user.getUsername(),</span>
 <span class="nc" id="L46">                user.getPassword(),</span>
-<span class="nc" id="L47">                grantedAuthorities);</span>
+                grantedAuthorities);
     }
 }
 

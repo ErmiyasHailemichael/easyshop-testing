@@ -36,10 +36,10 @@ public class TokenProvider implements InitializingBean
     private Key key;
 
 
-<span class="nc" id="L39">    public TokenProvider(</span>
+    public TokenProvider(
             @Value(&quot;${jwt.secret}&quot;) String secret,
             @Value(&quot;${jwt.token-timeout-seconds}&quot;) long tokenTimeoutSeconds)
-    {
+<span class="nc" id="L42">    {</span>
 <span class="nc" id="L43">        this.secret = secret;</span>
 <span class="nc" id="L44">        this.tokenTimeout = tokenTimeoutSeconds * 1000;</span>
 <span class="nc" id="L45">    }</span>

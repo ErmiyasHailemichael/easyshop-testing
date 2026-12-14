@@ -52,7 +52,11 @@
 - Actual result: Quantity 26 is accepted.
 - Severity: 2 (Major)
 - Priority: 2 (Medium)
-- Status: Open
+- Status: Closed (fixed and retested 12/14)
+- Correction: Add and update now reject quantities above stock.
+- Confirmation test: TC-07 rerun passed. 25 returned 200, 26 returned 400, adding one more returned 400.
+
+![Stock limit fixed](stock-limit-fixed.png)
 
 ![Cart boundary results](cart-boundary-results.png)
 
@@ -66,6 +70,8 @@
 - Actual result: Status 200 and order 2 is created.
 - Severity: 2 (Major)
 - Priority: 2 (Medium)
-- Status: Open
+- Status: Closed (fixed and retested 12/14)
+- Correction: OrdersController now rejects an empty cart with 400.
+- Confirmation test: TC-08 rerun passed with status 400.
 
 ![Cart boundary results](cart-boundary-results.png)
