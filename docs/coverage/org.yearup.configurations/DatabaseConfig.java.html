@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>DatabaseConfig.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">easyshop-capstone-starter</a> &gt; <a href="index.source.html" class="el_package">org.yearup.configurations</a> &gt; <span class="el_source">DatabaseConfig.java</span></div><h1>DatabaseConfig.java</h1><pre class="source lang-java linenums">package org.yearup.configurations;
+
+import org.apache.commons.dbcp2.BasicDataSource;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+@Configuration
+public class DatabaseConfig
+{
+    private BasicDataSource basicDataSource;
+
+    @Bean
+    public BasicDataSource dataSource()
+    {
+<span class="nc" id="L17">        return basicDataSource;</span>
+    }
+
+    @Autowired
+<span class="nc" id="L21">    public DatabaseConfig(@Value(&quot;${datasource.url}&quot;) String url,</span>
+                          @Value(&quot;${datasource.username}&quot;) String username,
+                          @Value(&quot;${datasource.password}&quot;) String password)
+    {
+<span class="nc" id="L25">        basicDataSource = new BasicDataSource();</span>
+<span class="nc" id="L26">        basicDataSource.setUrl(url);</span>
+<span class="nc" id="L27">        basicDataSource.setUsername(username);</span>
+<span class="nc" id="L28">        basicDataSource.setPassword(password);</span>
+<span class="nc" id="L29">    }</span>
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

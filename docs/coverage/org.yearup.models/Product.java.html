@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Product.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">easyshop-capstone-starter</a> &gt; <a href="index.source.html" class="el_package">org.yearup.models</a> &gt; <span class="el_source">Product.java</span></div><h1>Product.java</h1><pre class="source lang-java linenums">package org.yearup.models;
+
+import java.math.BigDecimal;
+
+public class Product
+{
+    private int productId;
+    private String name;
+    private BigDecimal price;
+    private int categoryId;
+    private String description;
+    private String subCategory;
+    private int stock;
+    private boolean isFeatured;
+    private String imageUrl;
+
+<span class="fc" id="L17">    public Product()</span>
+    {
+<span class="fc" id="L19">    }</span>
+
+<span class="nc" id="L21">    public Product(int productId, String name, BigDecimal price, int categoryId, String description, String subCategory, int stock, boolean isFeatured, String imageUrl)</span>
+    {
+<span class="nc" id="L23">        this.productId = productId;</span>
+<span class="nc" id="L24">        this.name = name;</span>
+<span class="nc" id="L25">        this.price = price;</span>
+<span class="nc" id="L26">        this.categoryId = categoryId;</span>
+<span class="nc" id="L27">        this.description = description;</span>
+<span class="nc" id="L28">        this.subCategory = subCategory;</span>
+<span class="nc" id="L29">        this.stock = stock;</span>
+<span class="nc" id="L30">        this.isFeatured = isFeatured;</span>
+<span class="nc" id="L31">        this.imageUrl = imageUrl;</span>
+<span class="nc" id="L32">    }</span>
+
+    public int getProductId()
+    {
+<span class="fc" id="L36">        return productId;</span>
+    }
+
+    public void setProductId(int productId)
+    {
+<span class="fc" id="L41">        this.productId = productId;</span>
+<span class="fc" id="L42">    }</span>
+
+    public String getName()
+    {
+<span class="nc" id="L46">        return name;</span>
+    }
+
+    public void setName(String name)
+    {
+<span class="nc" id="L51">        this.name = name;</span>
+<span class="nc" id="L52">    }</span>
+
+    public BigDecimal getPrice()
+    {
+<span class="fc" id="L56">        return price;</span>
+    }
+
+    public void setPrice(BigDecimal price)
+    {
+<span class="fc" id="L61">        this.price = price;</span>
+<span class="fc" id="L62">    }</span>
+
+    public int getCategoryId()
+    {
+<span class="nc" id="L66">        return categoryId;</span>
+    }
+
+    public void setCategoryId(int categoryId)
+    {
+<span class="nc" id="L71">        this.categoryId = categoryId;</span>
+<span class="nc" id="L72">    }</span>
+
+    public String getDescription()
+    {
+<span class="nc" id="L76">        return description;</span>
+    }
+
+    public void setDescription(String description)
+    {
+<span class="nc" id="L81">        this.description = description;</span>
+<span class="nc" id="L82">    }</span>
+
+    public String getSubCategory()
+    {
+<span class="nc" id="L86">        return subCategory;</span>
+    }
+
+    public void setSubCategory(String subCategory)
+    {
+<span class="nc" id="L91">        this.subCategory = subCategory;</span>
+<span class="nc" id="L92">    }</span>
+
+    public int getStock()
+    {
+<span class="nc" id="L96">        return stock;</span>
+    }
+
+    public void setStock(int stock)
+    {
+<span class="nc" id="L101">        this.stock = stock;</span>
+<span class="nc" id="L102">    }</span>
+
+    public boolean isFeatured()
+    {
+<span class="nc" id="L106">        return isFeatured;</span>
+    }
+
+    public void setFeatured(boolean featured)
+    {
+<span class="nc" id="L111">        isFeatured = featured;</span>
+<span class="nc" id="L112">    }</span>
+
+    public String getImageUrl()
+    {
+<span class="nc" id="L116">        return imageUrl;</span>
+    }
+
+    public void setImageUrl(String imageUrl)
+    {
+<span class="nc" id="L121">        this.imageUrl = imageUrl;</span>
+<span class="nc" id="L122">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

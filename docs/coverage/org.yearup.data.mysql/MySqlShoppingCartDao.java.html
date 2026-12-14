@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MySqlShoppingCartDao.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">easyshop-capstone-starter</a> &gt; <a href="index.source.html" class="el_package">org.yearup.data.mysql</a> &gt; <span class="el_source">MySqlShoppingCartDao.java</span></div><h1>MySqlShoppingCartDao.java</h1><pre class="source lang-java linenums">package org.yearup.data.mysql;
+
+import org.springframework.stereotype.Component;
+import org.yearup.data.ShoppingCartDao;
+import org.yearup.models.Product;
+import org.yearup.models.ShoppingCart;
+import org.yearup.models.ShoppingCartItem;
+
+import javax.sql.DataSource;
+import java.math.BigDecimal;
+import java.sql.*;
+
+@Component
+public class MySqlShoppingCartDao extends MySqlDaoBase implements ShoppingCartDao
+{
+    public MySqlShoppingCartDao(DataSource dataSource)
+    {
+<span class="nc" id="L18">        super(dataSource);</span>
+<span class="nc" id="L19">    }</span>
+
+    @Override
+    public ShoppingCart getByUserId(int userId)
+    {
+        // Build a complete shopping cart from database
+<span class="nc" id="L25">        ShoppingCart cart = new ShoppingCart();</span>
+
+        // SELECT: We need data from both the 'shopping_cart' table AND the 'products' table.
+        // JOIN: We match the product_id in the cart with the product_id in the products table.
+        // WHERE: We only want items for this specific user.
+
+<span class="nc" id="L31">        String cartSql = &quot;SELECT sc.user_id, sc.product_id, sc.quantity, &quot; +</span>
+                &quot;       p.product_id, p.name, p.price, p.category_id, &quot; +
+                &quot;       p.description, p.subcategory, p.stock, p.featured, p.image_url &quot; +
+                &quot;FROM shopping_cart sc &quot; +
+                &quot;JOIN products p ON sc.product_id = p.product_id &quot; +
+                &quot;WHERE sc.user_id = ?&quot;;
+
+<span class="nc" id="L38">        try (Connection connection = getConnection())</span>
+        {
+<span class="nc" id="L40">            PreparedStatement statement = connection.prepareStatement(cartSql);</span>
+<span class="nc" id="L41">            statement.setInt(1, userId);</span>
+
+<span class="nc" id="L43">            ResultSet row = statement.executeQuery();</span>
+
+<span class="nc bnc" id="L45" title="All 2 branches missed.">            while (row.next())</span>
+            {
+                // Get the product info or object
+<span class="nc" id="L48">                Product product = MySqlProductDao.mapRow(row);</span>
+
+                // Get the cart item info
+<span class="nc" id="L51">                int quantity = row.getInt(&quot;quantity&quot;);</span>
+
+                // Create a shopping cart item
+<span class="nc" id="L54">                ShoppingCartItem item = new ShoppingCartItem();</span>
+<span class="nc" id="L55">                item.setProduct(product);</span>
+<span class="nc" id="L56">                item.setQuantity(quantity);</span>
+
+                // Add item to cart
+<span class="nc" id="L59">                cart.add(item);</span>
+            }
+        }
+<span class="nc" id="L62">        catch (SQLException e)</span>
+        {
+<span class="nc" id="L64">            throw new RuntimeException(e);</span>
+        }
+
+<span class="nc" id="L67">        return cart;</span>
+    }
+
+    @Override
+    public void addItemToCart(int userId, int productId)
+    {
+        // INSERT: add a new row with the user_id, product_id, and quantity of 1.
+        // ON DUPLICATE KEY UPDATE: If that specific user/product combo already exists,
+        // just add 1 to the existing quantity.
+
+<span class="nc" id="L77">        String sql = &quot;INSERT INTO shopping_cart (user_id, product_id, quantity) &quot; +</span>
+                &quot;VALUES (?, ?, 1) &quot; +
+                &quot;ON DUPLICATE KEY UPDATE quantity = quantity + 1&quot;;
+
+<span class="nc" id="L81">        try (Connection connection = getConnection())</span>
+        {
+<span class="nc" id="L83">            PreparedStatement statement = connection.prepareStatement(sql);</span>
+<span class="nc" id="L84">            statement.setInt(1, userId);</span>
+<span class="nc" id="L85">            statement.setInt(2, productId);</span>
+
+<span class="nc" id="L87">            statement.executeUpdate();</span>
+        }
+<span class="nc" id="L89">        catch (SQLException e)</span>
+        {
+<span class="nc" id="L91">            throw new RuntimeException(e);</span>
+        }
+<span class="nc" id="L93">    }</span>
+
+    @Override
+    public void updateItemQuantity(int userId, int productId, int quantity)
+    {
+        // Update the quantity of an item in the cart
+
+<span class="nc bnc" id="L100" title="All 2 branches missed.">        if (quantity == 0)</span>
+        {
+<span class="nc" id="L102">            deleteItem(userId, productId);</span>
+<span class="nc" id="L103">            return;</span>
+        }
+
+<span class="nc" id="L106">        String sql = &quot;UPDATE shopping_cart &quot; +</span>
+                &quot;SET quantity = ? &quot; +
+                &quot;WHERE user_id = ? AND product_id = ?&quot;;
+
+<span class="nc" id="L110">        try (Connection connection = getConnection())</span>
+        {
+<span class="nc" id="L112">            PreparedStatement statement = connection.prepareStatement(sql);</span>
+<span class="nc" id="L113">            statement.setInt(1, quantity);</span>
+<span class="nc" id="L114">            statement.setInt(2, userId);</span>
+<span class="nc" id="L115">            statement.setInt(3, productId);</span>
+
+<span class="nc" id="L117">            statement.executeUpdate();</span>
+        }
+<span class="nc" id="L119">        catch (SQLException e)</span>
+        {
+<span class="nc" id="L121">            throw new RuntimeException(e);</span>
+        }
+<span class="nc" id="L123">    }</span>
+
+    @Override
+    public void clearCart(int userId)
+    {
+        // Remove ALL items from a user's cart
+
+<span class="nc" id="L130">        String sql = &quot;DELETE FROM shopping_cart WHERE user_id = ?&quot;;</span>
+
+<span class="nc" id="L132">        try (Connection connection = getConnection())</span>
+        {
+<span class="nc" id="L134">            PreparedStatement statement = connection.prepareStatement(sql);</span>
+<span class="nc" id="L135">            statement.setInt(1, userId);</span>
+
+<span class="nc" id="L137">            statement.executeUpdate();</span>
+        }
+<span class="nc" id="L139">        catch (SQLException e)</span>
+        {
+<span class="nc" id="L141">            throw new RuntimeException(e);</span>
+        }
+<span class="nc" id="L143">    }</span>
+
+    private void deleteItem(int userId, int productId)
+    {
+        // Delete a specific item from cart
+
+<span class="nc" id="L149">        String sql = &quot;DELETE FROM shopping_cart &quot; +</span>
+                &quot;WHERE user_id = ? AND product_id = ?&quot;;
+
+<span class="nc" id="L152">        try (Connection connection = getConnection())</span>
+        {
+<span class="nc" id="L154">            PreparedStatement statement = connection.prepareStatement(sql);</span>
+<span class="nc" id="L155">            statement.setInt(1, userId);</span>
+<span class="nc" id="L156">            statement.setInt(2, productId);</span>
+
+<span class="nc" id="L158">            statement.executeUpdate();</span>
+        }
+<span class="nc" id="L160">        catch (SQLException e)</span>
+        {
+<span class="nc" id="L162">            throw new RuntimeException(e);</span>
+        }
+<span class="nc" id="L164">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

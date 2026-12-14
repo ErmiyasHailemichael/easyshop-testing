@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ShoppingCartController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">easyshop-capstone-starter</a> &gt; <a href="index.source.html" class="el_package">org.yearup.controllers</a> &gt; <span class="el_source">ShoppingCartController.java</span></div><h1>ShoppingCartController.java</h1><pre class="source lang-java linenums">package org.yearup.controllers;
+
+import java.security.Principal;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
+import org.yearup.data.ProductDao;
+import org.yearup.data.ShoppingCartDao;
+import org.yearup.data.UserDao;
+import org.yearup.models.ShoppingCart;
+import org.yearup.models.ShoppingCartItem;
+import org.yearup.models.User;
+
+// convert this class to a REST controller
+@RestController
+@RequestMapping(&quot;/cart&quot;)
+@CrossOrigin
+// only logged in users should have access to these actions
+@PreAuthorize(&quot;isAuthenticated()&quot;)
+public class ShoppingCartController
+{
+    // a shopping cart requires
+    private ShoppingCartDao shoppingCartDao;
+    private UserDao userDao;
+    private ProductDao productDao;
+
+    @Autowired
+<span class="nc" id="L39">    public ShoppingCartController(ShoppingCartDao shoppingCartDao,</span>
+                                  UserDao userDao,
+                                  ProductDao productDao)
+    {
+<span class="nc" id="L43">        this.shoppingCartDao = shoppingCartDao;</span>
+<span class="nc" id="L44">        this.userDao = userDao;</span>
+<span class="nc" id="L45">        this.productDao = productDao;</span>
+<span class="nc" id="L46">    }</span>
+
+    // each method in this controller requires a Principal object as a parameter
+    @GetMapping()
+    public ShoppingCart getCart(Principal principal)
+    {
+        try
+        {
+            // get the currently logged in username
+<span class="nc" id="L55">            String userName = principal.getName();</span>
+            // find database user by userId
+<span class="nc" id="L57">            User user = userDao.getByUserName(userName);</span>
+<span class="nc" id="L58">            int userId = user.getId();</span>
+
+            // use the shoppingcartDao to get all items in the cart and return the cart
+<span class="nc" id="L61">            return shoppingCartDao.getByUserId(userId);</span>
+        }
+<span class="nc" id="L63">        catch(Exception e)</span>
+        {
+<span class="nc" id="L65">            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, &quot;Oops... our bad.&quot;);</span>
+        }
+    }
+
+    // add a POST method to add a product to the cart - the url should be
+    // https://localhost:8080/cart/products/15 (15 is the productId to be added
+    @PostMapping(&quot;/products/{productId}&quot;)
+    public ShoppingCart addProductToCart(@PathVariable int productId, Principal principal)
+    {
+        try
+        {
+            // get the currently logged in username
+<span class="nc" id="L77">            String userName = principal.getName();</span>
+            // find database user by userId
+<span class="nc" id="L79">            User user = userDao.getByUserName(userName);</span>
+<span class="nc" id="L80">            int userId = user.getId();</span>
+
+            // add the product to the cart
+<span class="nc" id="L83">            shoppingCartDao.addItemToCart(userId, productId);</span>
+
+            // return the updated cart
+<span class="nc" id="L86">            return shoppingCartDao.getByUserId(userId);</span>
+        }
+<span class="nc" id="L88">        catch(Exception e)</span>
+        {
+<span class="nc" id="L90">            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, &quot;Oops... our bad.&quot;);</span>
+        }
+    }
+
+    // add a PUT method to update an existing product in the cart - the url should be
+    // https://localhost:8080/cart/products/15 (15 is the productId to be updated)
+    // the BODY should be a ShoppingCartItem - quantity is the only value that will be updated
+    @PutMapping(&quot;/products/{productId}&quot;)
+    public ShoppingCart updateProductInCart(@PathVariable int productId,
+                                            @RequestBody ShoppingCartItem item,
+                                            Principal principal)
+    {
+<span class="nc bnc" id="L102" title="All 2 branches missed.">                if (item.getQuantity() &lt; 0)</span>
+        {
+<span class="nc" id="L104">            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, &quot;Quantity cannot be negative&quot;);</span>
+        }
+        try
+        {
+            // get the currently logged in username
+<span class="nc" id="L109">            String userName = principal.getName();</span>
+            // find database user by userId
+<span class="nc" id="L111">            User user = userDao.getByUserName(userName);</span>
+<span class="nc" id="L112">            int userId = user.getId();</span>
+
+            // update the product quantity in the cart
+<span class="nc" id="L115">            shoppingCartDao.updateItemQuantity(userId, productId, item.getQuantity());</span>
+
+            // return the updated cart
+<span class="nc" id="L118">            return shoppingCartDao.getByUserId(userId);</span>
+        }
+<span class="nc" id="L120">        catch(Exception e)</span>
+        {
+<span class="nc" id="L122">            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, &quot;Oops... our bad.&quot;);</span>
+        }
+    }
+
+    // add a DELETE method to clear all products from the current users cart
+    // https://localhost:8080/cart
+    @DeleteMapping
+    public ShoppingCart clearCart(Principal principal)
+    {
+        try
+        {
+            // get the currently logged in username
+<span class="nc" id="L134">            String userName = principal.getName();</span>
+            // find database user by userId
+<span class="nc" id="L136">            User user = userDao.getByUserName(userName);</span>
+<span class="nc" id="L137">            int userId = user.getId();</span>
+
+            // clear the cart
+<span class="nc" id="L140">            shoppingCartDao.clearCart(userId);</span>
+<span class="nc" id="L141">            return shoppingCartDao.getByUserId(userId);</span>
+        }
+<span class="nc" id="L143">        catch(Exception e)</span>
+        {
+<span class="nc" id="L145">            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, &quot;Oops... our bad.&quot;);</span>
+        }
+
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

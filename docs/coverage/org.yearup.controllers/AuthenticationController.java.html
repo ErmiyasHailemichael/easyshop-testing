@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AuthenticationController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">easyshop-capstone-starter</a> &gt; <a href="index.source.html" class="el_package">org.yearup.controllers</a> &gt; <span class="el_source">AuthenticationController.java</span></div><h1>AuthenticationController.java</h1><pre class="source lang-java linenums">package org.yearup.controllers;
+
+import javax.validation.Valid;
+
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
+
+import org.yearup.models.Profile;
+import org.yearup.data.ProfileDao;
+import org.yearup.data.UserDao;
+import org.yearup.models.authentication.LoginDto;
+import org.yearup.models.authentication.LoginResponseDto;
+import org.yearup.models.authentication.RegisterUserDto;
+import org.yearup.models.User;
+import org.yearup.security.jwt.JWTFilter;
+import org.yearup.security.jwt.TokenProvider;
+
+@RestController
+@CrossOrigin
+@PreAuthorize(&quot;permitAll()&quot;)
+public class AuthenticationController {
+
+    private final TokenProvider tokenProvider;
+    private final AuthenticationManagerBuilder authenticationManagerBuilder;
+    private UserDao userDao;
+    private ProfileDao profileDao;
+
+<span class="nc" id="L36">    public AuthenticationController(TokenProvider tokenProvider, AuthenticationManagerBuilder authenticationManagerBuilder, UserDao userDao, ProfileDao profileDao) {</span>
+<span class="nc" id="L37">        this.tokenProvider = tokenProvider;</span>
+<span class="nc" id="L38">        this.authenticationManagerBuilder = authenticationManagerBuilder;</span>
+<span class="nc" id="L39">        this.userDao = userDao;</span>
+<span class="nc" id="L40">        this.profileDao = profileDao;</span>
+<span class="nc" id="L41">    }</span>
+
+    @RequestMapping(value = &quot;/login&quot;, method = RequestMethod.POST)
+    public ResponseEntity&lt;LoginResponseDto&gt; login(@Valid @RequestBody LoginDto loginDto) {
+
+<span class="nc" id="L46">        UsernamePasswordAuthenticationToken authenticationToken =</span>
+<span class="nc" id="L47">                new UsernamePasswordAuthenticationToken(loginDto.getUsername(), loginDto.getPassword());</span>
+
+<span class="nc" id="L49">        Authentication authentication = authenticationManagerBuilder.getObject().authenticate(authenticationToken);</span>
+<span class="nc" id="L50">        SecurityContextHolder.getContext().setAuthentication(authentication);</span>
+<span class="nc" id="L51">        String jwt = tokenProvider.createToken(authentication, false);</span>
+
+        try
+        {
+<span class="nc" id="L55">            User user = userDao.getByUserName(loginDto.getUsername());</span>
+
+<span class="nc bnc" id="L57" title="All 2 branches missed.">            if (user == null) throw new ResponseStatusException(HttpStatus.NOT_FOUND);</span>
+
+<span class="nc" id="L59">            HttpHeaders httpHeaders = new HttpHeaders();</span>
+<span class="nc" id="L60">            httpHeaders.add(JWTFilter.AUTHORIZATION_HEADER, &quot;Bearer &quot; + jwt);</span>
+<span class="nc" id="L61">            return new ResponseEntity&lt;&gt;(new LoginResponseDto(jwt, user), httpHeaders, HttpStatus.OK);</span>
+        }
+<span class="nc" id="L63">        catch(Exception ex)</span>
+        {
+<span class="nc" id="L65">            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, &quot;Oops... our bad.&quot;);</span>
+        }
+    }
+
+    @ResponseStatus(HttpStatus.CREATED)
+    @RequestMapping(value = &quot;/register&quot;, method = RequestMethod.POST)
+    public ResponseEntity&lt;User&gt; register(@Valid @RequestBody RegisterUserDto newUser) {
+
+        try
+        {
+<span class="nc" id="L75">            boolean exists = userDao.exists(newUser.getUsername());</span>
+<span class="nc bnc" id="L76" title="All 2 branches missed.">            if (exists)</span>
+            {
+<span class="nc" id="L78">                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, &quot;User Already Exists.&quot;);</span>
+            }
+
+            // create user
+<span class="nc" id="L82">            User user = userDao.create(new User(0, newUser.getUsername(), newUser.getPassword(), newUser.getRole()));</span>
+
+            // create profile
+<span class="nc" id="L85">            Profile profile = new Profile();</span>
+<span class="nc" id="L86">            profile.setUserId(user.getId());</span>
+<span class="nc" id="L87">            profileDao.create(profile);</span>
+
+<span class="nc" id="L89">            return new ResponseEntity&lt;&gt;(user, HttpStatus.CREATED);</span>
+        }
+<span class="nc" id="L91">        catch (Exception e)</span>
+        {
+<span class="nc" id="L93">            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, &quot;Oops... our bad.&quot;);</span>
+        }
+    }
+
+}
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MySqlUserDao.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">easyshop-capstone-starter</a> &gt; <a href="index.source.html" class="el_package">org.yearup.data.mysql</a> &gt; <span class="el_source">MySqlUserDao.java</span></div><h1>MySqlUserDao.java</h1><pre class="source lang-java linenums">package org.yearup.data.mysql;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
+import org.yearup.data.UserDao;
+import org.yearup.models.User;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+
+import javax.sql.DataSource;
+import java.sql.*;
+import java.util.ArrayList;
+import java.util.List;
+
+@Component
+public class MySqlUserDao extends MySqlDaoBase implements UserDao
+{
+    @Autowired
+    public MySqlUserDao(DataSource dataSource)
+    {
+<span class="nc" id="L20">        super(dataSource);</span>
+<span class="nc" id="L21">    }</span>
+
+
+    @Override
+    public User create(User newUser)
+    {
+<span class="nc" id="L27">        String sql = &quot;INSERT INTO users (username, hashed_password, role) VALUES (?, ?, ?)&quot;;</span>
+<span class="nc" id="L28">        String hashedPassword = new BCryptPasswordEncoder().encode(newUser.getPassword());</span>
+
+<span class="nc" id="L30">        try (Connection connection = getConnection())</span>
+        {
+<span class="nc" id="L32">            PreparedStatement ps = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);</span>
+<span class="nc" id="L33">            ps.setString(1, newUser.getUsername());</span>
+<span class="nc" id="L34">            ps.setString(2, hashedPassword);</span>
+<span class="nc" id="L35">            ps.setString(3, newUser.getRole());</span>
+
+<span class="nc" id="L37">            ps.executeUpdate();</span>
+
+<span class="nc" id="L39">            User user = getByUserName(newUser.getUsername());</span>
+<span class="nc" id="L40">            user.setPassword(&quot;&quot;);</span>
+
+<span class="nc" id="L42">            return user;</span>
+
+        }
+<span class="nc" id="L45">        catch (SQLException e)</span>
+        {
+<span class="nc" id="L47">            throw new RuntimeException(e);</span>
+        }
+    }
+
+    @Override
+    public List&lt;User&gt; getAll()
+    {
+<span class="nc" id="L54">        List&lt;User&gt; users = new ArrayList&lt;&gt;();</span>
+
+<span class="nc" id="L56">        String sql = &quot;SELECT * FROM users&quot;;</span>
+<span class="nc" id="L57">        try (Connection connection = getConnection())</span>
+        {
+<span class="nc" id="L59">            PreparedStatement statement = connection.prepareStatement(sql);</span>
+
+<span class="nc" id="L61">            ResultSet row = statement.executeQuery();</span>
+
+<span class="nc bnc" id="L63" title="All 2 branches missed.">            while (row.next())</span>
+            {
+<span class="nc" id="L65">                User user = mapRow(row);</span>
+<span class="nc" id="L66">                users.add(user);</span>
+            }
+        }
+<span class="nc" id="L69">        catch (SQLException e)</span>
+        {
+<span class="nc" id="L71">            throw new RuntimeException(e);</span>
+        }
+
+<span class="nc" id="L74">        return users;</span>
+    }
+
+    @Override
+    public User getUserById(int id)
+    {
+<span class="nc" id="L80">        String sql = &quot;SELECT * FROM users WHERE user_id = ?&quot;;</span>
+<span class="nc" id="L81">        try (Connection connection = getConnection())</span>
+        {
+<span class="nc" id="L83">            PreparedStatement statement = connection.prepareStatement(sql);</span>
+<span class="nc" id="L84">            statement.setInt(1, id);</span>
+
+<span class="nc" id="L86">            ResultSet row = statement.executeQuery();</span>
+
+<span class="nc bnc" id="L88" title="All 2 branches missed.">            if(row.next())</span>
+            {
+<span class="nc" id="L90">                User user = mapRow(row);</span>
+<span class="nc" id="L91">                return user;</span>
+            }
+        }
+<span class="nc" id="L94">        catch (SQLException e)</span>
+        {
+<span class="nc" id="L96">            throw new RuntimeException(e);</span>
+        }
+<span class="nc" id="L98">        return null;</span>
+    }
+
+    @Override
+    public User getByUserName(String username)
+    {
+<span class="nc" id="L104">        String sql = &quot;SELECT * &quot; +</span>
+                &quot; FROM users &quot; +
+                &quot; WHERE username = ?&quot;;
+
+<span class="nc" id="L108">        try (Connection connection = getConnection())</span>
+        {
+<span class="nc" id="L110">            PreparedStatement statement = connection.prepareStatement(sql);</span>
+<span class="nc" id="L111">            statement.setString(1, username);</span>
+
+<span class="nc" id="L113">            ResultSet row = statement.executeQuery();</span>
+<span class="nc bnc" id="L114" title="All 2 branches missed.">            if(row.next())</span>
+            {
+
+<span class="nc" id="L117">                User user = mapRow(row);</span>
+<span class="nc" id="L118">                return user;</span>
+            }
+        }
+<span class="nc" id="L121">        catch (SQLException e)</span>
+        {
+<span class="nc" id="L123">            System.out.println(e);</span>
+        }
+
+<span class="nc" id="L126">        return null;</span>
+    }
+
+    @Override
+    public int getIdByUsername(String username)
+    {
+<span class="nc" id="L132">        User user = getByUserName(username);</span>
+
+<span class="nc bnc" id="L134" title="All 2 branches missed.">        if(user != null)</span>
+        {
+<span class="nc" id="L136">            return user.getId();</span>
+        }
+
+<span class="nc" id="L139">        return -1;</span>
+    }
+
+    @Override
+    public boolean exists(String username)
+    {
+<span class="nc" id="L145">        User user = getByUserName(username);</span>
+<span class="nc bnc" id="L146" title="All 2 branches missed.">        return user != null;</span>
+    }
+
+    private User mapRow(ResultSet row) throws SQLException
+    {
+<span class="nc" id="L151">        int userId = row.getInt(&quot;user_id&quot;);</span>
+<span class="nc" id="L152">        String username = row.getString(&quot;username&quot;);</span>
+<span class="nc" id="L153">        String hashedPassword = row.getString(&quot;hashed_password&quot;);</span>
+<span class="nc" id="L154">        String role = row.getString(&quot;role&quot;);</span>
+
+<span class="nc" id="L156">        return new User(userId, username,hashedPassword, role);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>
