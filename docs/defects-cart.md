@@ -15,6 +15,9 @@
 - Cause: The insert uses column `order_date` instead of `date`, leaves out the required `city`, `state` and `zip`, and sends null for `shipping_amount`.
 - Severity: 1 (Critical)
 - Priority: 1 (High)
-- Status: Open
+- Status: Closed (fixed and retested 12/14)
+- Correction: MySqlOrderDao now inserts into the correct columns. OrdersController takes the shipping details from the user's profile and sets shipping_amount to 0.
+- Confirmation test: TC-01 rerun passed. "Order created! ID: 1" appeared.
 
+![Checkout fixed](checkout-fixed.png)
 ![Checkout failed](checkout-failed.png)

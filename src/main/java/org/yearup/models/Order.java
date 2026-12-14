@@ -1,10 +1,10 @@
 package org.yearup.models;
 
-
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
 public class Order {
+
     private int orderId;
     private int userId;
     private LocalDate orderDate;
@@ -15,14 +15,13 @@ public class Order {
     }
 
     public Order(int orderId, int userId, LocalDate orderDate,
-                 String shippingAddress, BigDecimal shippingAmount) {
+            String shippingAddress, BigDecimal shippingAmount) {
         this.orderId = orderId;
         this.userId = userId;
         this.orderDate = orderDate;
         this.shippingAddress = shippingAddress;
         this.shippingAmount = shippingAmount;
     }
-
 
     public int getOrderId() {
         return orderId;
@@ -62,5 +61,32 @@ public class Order {
 
     public void setShippingAmount(BigDecimal shippingAmount) {
         this.shippingAmount = shippingAmount;
+    }
+    private String city;
+    private String state;
+    private String zip;
+
+    public String getCity() {
+        return city;
+    }
+
+    public void setCity(String city) {
+        this.city = city;
+    }
+
+    public String getState() {
+        return state;
+    }
+
+    public void setState(String state) {
+        this.state = state;
+    }
+
+    public String getZip() {
+        return zip;
+    }
+
+    public void setZip(String zip) {
+        this.zip = zip;
     }
 }
