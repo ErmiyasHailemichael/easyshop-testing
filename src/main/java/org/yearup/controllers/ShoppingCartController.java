@@ -1,9 +1,19 @@
 package org.yearup.controllers;
 
+import java.security.Principal;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 import org.yearup.data.ProductDao;
 import org.yearup.data.ShoppingCartDao;
@@ -11,8 +21,6 @@ import org.yearup.data.UserDao;
 import org.yearup.models.ShoppingCart;
 import org.yearup.models.ShoppingCartItem;
 import org.yearup.models.User;
-
-import java.security.Principal;
 
 // convert this class to a REST controller
 @RestController
@@ -91,6 +99,10 @@ public class ShoppingCartController
                                             @RequestBody ShoppingCartItem item,
                                             Principal principal)
     {
+                if (item.getQuantity() < 0)
+        {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Quantity cannot be negative");
+        }
         try
         {
             // get the currently logged in username

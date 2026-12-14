@@ -21,3 +21,23 @@
 
 ![Checkout fixed](checkout-fixed.png)
 ![Checkout failed](checkout-failed.png)
+
+## DEF-002: Cart accepts a negative quantity
+
+- Related test/review: TC-05 (boundary value analysis)
+- Environment: macOS, Java 17.0.17, Spring Boot 2.7.3, MySQL 9.5.0, API tested with curl
+- Steps to reproduce:
+  1. Log in as `user` through POST /login and copy the token.
+  2. Add product 1 with POST /cart/products/1.
+  3. Send PUT /cart/products/1 with body {"quantity": -1}.
+- Code location: ShoppingCartController.updateProductInCart, MySqlShoppingCartDao.updateItemQuantity
+- Expected result: The request is rejected and the cart does not change.
+- Actual result: The request succeeds. Quantity is -1 and the total is -99.99.
+- Severity: 2 (Major)
+- Priority: 2 (Medium)
+- Status: Closed (fixed and retested 12/14)
+- Correction: ShoppingCartController now rejects a negative quantity with 400 Bad Request.
+- Confirmation test: TC-05 rerun passed. Status 400, quantity stayed 1, total 99.99.
+
+![Negative quantity fixed](negative-quantity-fixed.png)
+![Negative quantity](negative-quantity.png)
