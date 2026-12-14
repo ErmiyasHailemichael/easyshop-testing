@@ -2,9 +2,9 @@ GROUP,PACKAGE,CLASS,INSTRUCTION_MISSED,INSTRUCTION_COVERED,BRANCH_MISSED,BRANCH_
 easyshop-capstone-starter,org.yearup.models,Profile,78,66,0,0,25,23,15,5,15,5
 easyshop-capstone-starter,org.yearup.models,Product,79,17,0,0,32,8,15,5,15,5
 easyshop-capstone-starter,org.yearup.models,User,157,68,22,4,35,16,26,5,14,4
-easyshop-capstone-starter,org.yearup.models,ShoppingCartItem,8,52,0,0,4,15,2,7,2,7
-easyshop-capstone-starter,org.yearup.models,ShoppingCart,17,40,0,0,4,10,3,6,3,6
-easyshop-capstone-starter,org.yearup.models,Order,34,43,0,0,13,20,6,12,6,12
+easyshop-capstone-starter,org.yearup.models,ShoppingCartItem,0,60,0,0,0,19,0,9,0,9
+easyshop-capstone-starter,org.yearup.models,ShoppingCart,10,47,0,0,3,11,2,7,2,7
+easyshop-capstone-starter,org.yearup.models,Order,18,59,0,0,7,26,1,17,1,17
 easyshop-capstone-starter,org.yearup.models,Category,36,0,0,0,16,0,8,0,8,0
 easyshop-capstone-starter,org.yearup.models,OrderLineItem,66,0,0,0,27,0,14,0,14,0
 easyshop-capstone-starter,org.yearup.security,UserModelDetailsService,59,0,2,0,15,0,5,0,4,0

@@ -2,6 +2,7 @@ package org.yearup.controllers;
 
 import java.math.BigDecimal;
 import java.security.Principal;
+import java.time.LocalDate;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -120,5 +121,36 @@ class CheckoutTest {
     @Test
     void cartTotal_threeItems_isSumOfLines() {
         assertEquals(0, new BigDecimal("30.00").compareTo(cartWith(3).getTotal()));
+    }
+        // Added after AI review: exact line item values
+    @Test
+    void checkout_lineItem_passesExactValues() {
+        givenUserWithCart(1);
+        ShoppingCartItem item = shoppingCartDao.getByUserId(1).get(1);
+        item.setQuantity(3);
+        item.setDiscountPercent(new BigDecimal("0.10"));
+        when(orderDao.createOrder(any())).thenAnswer(call -> {
+            Order order = call.getArgument(0);
+            order.setOrderId(42);
+            return order;
+        });
+
+        controller.checkout(principal);
+
+        verify(orderDao).addLineItem(42, 1, new BigDecimal("10.00"), 3, new BigDecimal("0.10"));
+    }
+
+    // Added after AI review: order header values
+    @Test
+    void checkout_setsCompleteOrderHeader() {
+        givenUserWithCart(1);
+        when(orderDao.createOrder(any())).thenAnswer(call -> call.getArgument(0));
+
+        Order order = controller.checkout(principal);
+
+        assertEquals(1, order.getUserId());
+        assertEquals(LocalDate.now(), order.getOrderDate());
+        assertEquals("1 Main St", order.getShippingAddress());
+        assertEquals(BigDecimal.ZERO, order.getShippingAmount());
     }
 }

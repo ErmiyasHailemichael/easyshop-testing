@@ -12,8 +12,10 @@ Run with: mvn test -Dtest=CheckoutTest
 | checkout_databaseError_returns500AndKeepsCart | catch block | Branch | Pass |
 | cartTotal_emptyCart_isZero | Total of an empty cart | Statement | Pass |
 | cartTotal_threeItems_isSumOfLines | Total of several items | Statement | Pass |
+| checkout_lineItem_passesExactValues | Exact values sent for each line item | Statement | Pass |
+| checkout_setsCompleteOrderHeader | User, date, address and shipping amount | Statement | Pass |
 
-Total: 6 run, 6 passed, 0 failed.
+Total: 8 run, 8 passed, 0 failed.
 
 ## Coverage
 OrdersController: 100% instructions (110 of 110), 100% branches (2 of 2), 32 of 32 lines.
