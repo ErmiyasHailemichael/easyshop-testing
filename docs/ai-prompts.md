@@ -22,3 +22,20 @@ Rank findings from highest to lowest business risk. For each finding, provide:
 Do not rewrite, refactor, or output the full existing `CheckoutTest.java` file.
 (I attached OrdersController.java and CheckoutTest.java )
 ```
+
+## Prompt 2: missing black-box test cases
+- Testing activity: black-box testing
+- Context provided: ShoppingCartController.java and black-box-cart.md
+- How I used the response: added and ran TC-07, TC-08 and TC-09
+- Accepted: all three. TC-07 and TC-08 found new defects, and TC-09 passed
+- Revised: replaced "stock + 1" with the real value, 26
+- Rejected: none
+
+### Complete prompt
+```
+I'm doing black-box testing for a class project. Attached are my test cases for a
+shopping cart and the controller they test. I used state transition testing and
+boundary value analysis on quantity (-1, 0, 1, 2). Products have a stock count in
+the database. Which boundary values or state transitions am I missing? Give at most
+three new test cases, each with the input, expected result and the reason it matters.
+```

@@ -41,3 +41,31 @@
 
 ![Negative quantity fixed](negative-quantity-fixed.png)
 ![Negative quantity](negative-quantity.png)
+
+## DEF-003: Cart accepts more items than are in stock
+
+- Related test/review: TC-07 (boundary value analysis)
+- Environment: macOS, Java 17.0.17, Spring Boot 2.7.3, MySQL 9.5.0, API tested with curl
+- Steps to reproduce: Log in as `user`, add product 1, then send PUT /cart/products/1 with {"quantity": 26}. Stock is 25.
+- Code location: ShoppingCartController.updateProductInCart
+- Expected result: The request is rejected.
+- Actual result: Quantity 26 is accepted.
+- Severity: 2 (Major)
+- Priority: 2 (Medium)
+- Status: Open
+
+![Cart boundary results](cart-boundary-results.png)
+
+## DEF-004: Checkout with an empty cart creates an order
+
+- Related test/review: TC-08 (state transition)
+- Environment: same as DEF-003
+- Steps to reproduce: Log in as `user`, clear the cart, then send POST /orders.
+- Code location: OrdersController.checkout
+- Expected result: The request is rejected and no order is created.
+- Actual result: Status 200 and order 2 is created.
+- Severity: 2 (Major)
+- Priority: 2 (Medium)
+- Status: Open
+
+![Cart boundary results](cart-boundary-results.png)

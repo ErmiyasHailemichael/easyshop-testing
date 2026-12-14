@@ -19,3 +19,6 @@ Lowest valid quantity is 1. Zero removes the item. Values tested: -1, 0, 1, 2.
 | TC-04 | Boundary value, state transition | Set quantity to 0 | Item removed | Cart empty, total 0 | Pass |
 | TC-05 | Boundary value | Set quantity to -1 | Rejected with an error | First run: accepted, total -99.99. After fix: status 400, quantity unchanged | Fail, then Pass on retest |
 | TC-06 | State transition | Add item to empty cart | Cart has one item | Cart has one item | Pass |
+| TC-07 | Boundary value | Set quantity to 26 (stock 25) | Rejected with an error | Accepted, quantity 26, total 2599.74 | Fail (DEF-003) |
+| TC-08 | State transition | Checkout with an empty cart | Rejected, no order created | Status 200, order 2 created | Fail (DEF-004) |
+| TC-09 | State transition | Clear a cart with items | Cart empty, total 0 | Cart empty, total 0 | Pass |
