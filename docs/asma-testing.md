@@ -127,3 +127,19 @@ because local MySQL authentication was unavailable.
 Actual SQL filtering remains unverified.
 The reversed price-range case remains pending
 confirmation of the expected behavior.
+
+## Final HTTP-Level Testing
+
+Executed 8 additional HTTP tests using Spring MockMvc.
+
+- Registration decision table: 4 tests passed.
+- Product price filtering: 4 tests passed.
+- White-box tests: 5 passed.
+- Total: 13 passed, 0 failed.
+
+HTTP testing used mocked database dependencies
+because local MySQL authentication was unavailable.
+
+Actual SQL filtering remains unverified.
+The reversed price-range case remains pending
+confirmation of the expected behavior.
