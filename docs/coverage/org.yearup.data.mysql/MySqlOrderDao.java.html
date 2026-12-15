@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MySqlOrderDao.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">easyshop-capstone-starter</a> &gt; <a href="index.source.html" class="el_package">org.yearup.data.mysql</a> &gt; <span class="el_source">MySqlOrderDao.java</span></div><h1>MySqlOrderDao.java</h1><pre class="source lang-java linenums">package org.yearup.data.mysql;
+
+
+import java.math.BigDecimal;
+import java.sql.Connection;
+import java.sql.Date;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+
+import javax.sql.DataSource;
+
+import org.springframework.stereotype.Component;
+import org.yearup.data.OrderDao;
+import org.yearup.models.Order;
+
+@Component
+public class MySqlOrderDao extends MySqlDaoBase implements OrderDao {
+
+    public MySqlOrderDao(DataSource dataSource) {
+<span class="nc" id="L21">        super(dataSource);</span>
+<span class="nc" id="L22">    }</span>
+
+    @Override
+    public Order createOrder(Order order) {
+
+<span class="nc" id="L27">        String sql = &quot;&quot;&quot;</span>
+            INSERT INTO orders (user_id, date, address, city, state, zip, shipping_amount)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+            &quot;&quot;&quot;;
+
+<span class="nc" id="L32">        try (Connection connection = getConnection();</span>
+<span class="nc" id="L33">             PreparedStatement statement = connection.prepareStatement(sql,</span>
+                     PreparedStatement.RETURN_GENERATED_KEYS)) {
+
+<span class="nc" id="L36">            statement.setInt(1, order.getUserId());</span>
+<span class="nc" id="L37">            statement.setDate(2, Date.valueOf(order.getOrderDate()));</span>
+<span class="nc" id="L38">            statement.setString(3, order.getShippingAddress());</span>
+<span class="nc" id="L39">            statement.setString(4, order.getCity());</span>
+<span class="nc" id="L40">            statement.setString(5, order.getState());</span>
+<span class="nc" id="L41">            statement.setString(6, order.getZip());</span>
+<span class="nc" id="L42">            statement.setBigDecimal(7, order.getShippingAmount());</span>
+
+<span class="nc" id="L44">            statement.executeUpdate();</span>
+
+<span class="nc" id="L46">            try (ResultSet generatedKeys = statement.getGeneratedKeys()) {</span>
+<span class="nc bnc" id="L47" title="All 2 branches missed.">                if (generatedKeys.next()) {</span>
+<span class="nc" id="L48">                    int orderId = generatedKeys.getInt(1);</span>
+<span class="nc" id="L49">                    order.setOrderId(orderId);</span>
+<span class="nc" id="L50">                    return order;</span>
+                }
+<span class="nc bnc" id="L52" title="All 2 branches missed.">            }</span>
+<span class="nc bnc" id="L53" title="All 4 branches missed.">        } catch (SQLException e) {</span>
+<span class="nc" id="L54">            throw new RuntimeException(&quot;Error creating order&quot;, e);</span>
+<span class="nc" id="L55">        }</span>
+
+<span class="nc" id="L57">        return null;</span>
+    }
+
+    @Override
+    public void addLineItem(int orderId, int productId, BigDecimal salesPrice,
+                            int quantity, BigDecimal discount) {
+
+<span class="nc" id="L64">        String sql = &quot;&quot;&quot;</span>
+            INSERT INTO order_line_items 
+            (order_id, product_id, sales_price, quantity, discount)
+            VALUES (?, ?, ?, ?, ?)
+            &quot;&quot;&quot;;
+
+<span class="nc" id="L70">        try (Connection connection = getConnection();</span>
+<span class="nc" id="L71">             PreparedStatement statement = connection.prepareStatement(sql)) {</span>
+
+<span class="nc" id="L73">            statement.setInt(1, orderId);</span>
+<span class="nc" id="L74">            statement.setInt(2, productId);</span>
+<span class="nc" id="L75">            statement.setBigDecimal(3, salesPrice);</span>
+<span class="nc" id="L76">            statement.setInt(4, quantity);</span>
+<span class="nc" id="L77">            statement.setBigDecimal(5, discount);</span>
+
+<span class="nc" id="L79">            statement.executeUpdate();</span>
+
+<span class="nc" id="L81">        } catch (SQLException e) {</span>
+<span class="nc" id="L82">            throw new RuntimeException(&quot;Error adding line item to order&quot;, e);</span>
+<span class="nc" id="L83">        }</span>
+<span class="nc" id="L84">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

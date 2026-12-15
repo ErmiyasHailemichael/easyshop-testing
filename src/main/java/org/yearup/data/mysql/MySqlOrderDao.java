@@ -1,13 +1,18 @@
 package org.yearup.data.mysql;
 
 
+import java.math.BigDecimal;
+import java.sql.Connection;
+import java.sql.Date;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+
+import javax.sql.DataSource;
+
 import org.springframework.stereotype.Component;
 import org.yearup.data.OrderDao;
 import org.yearup.models.Order;
-
-import javax.sql.DataSource;
-import java.math.BigDecimal;
-import java.sql.*;
 
 @Component
 public class MySqlOrderDao extends MySqlDaoBase implements OrderDao {
@@ -20,10 +25,9 @@ public class MySqlOrderDao extends MySqlDaoBase implements OrderDao {
     public Order createOrder(Order order) {
 
         String sql = """
-            INSERT INTO orders (user_id, order_date, address, shipping_amount)
-            VALUES (?, ?, ?, ?)
+            INSERT INTO orders (user_id, date, address, city, state, zip, shipping_amount)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
             """;
-
 
         try (Connection connection = getConnection();
              PreparedStatement statement = connection.prepareStatement(sql,
@@ -32,11 +36,12 @@ public class MySqlOrderDao extends MySqlDaoBase implements OrderDao {
             statement.setInt(1, order.getUserId());
             statement.setDate(2, Date.valueOf(order.getOrderDate()));
             statement.setString(3, order.getShippingAddress());
-            statement.setBigDecimal(4, order.getShippingAmount());
-
+            statement.setString(4, order.getCity());
+            statement.setString(5, order.getState());
+            statement.setString(6, order.getZip());
+            statement.setBigDecimal(7, order.getShippingAmount());
 
             statement.executeUpdate();
-
 
             try (ResultSet generatedKeys = statement.getGeneratedKeys()) {
                 if (generatedKeys.next()) {

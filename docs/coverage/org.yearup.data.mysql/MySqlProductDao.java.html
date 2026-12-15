@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MySqlProductDao.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">easyshop-capstone-starter</a> &gt; <a href="index.source.html" class="el_package">org.yearup.data.mysql</a> &gt; <span class="el_source">MySqlProductDao.java</span></div><h1>MySqlProductDao.java</h1><pre class="source lang-java linenums">package org.yearup.data.mysql;
+
+import org.springframework.stereotype.Component;
+import org.yearup.models.Product;
+import org.yearup.data.ProductDao;
+
+import javax.sql.DataSource;
+import java.math.BigDecimal;
+import java.sql.*;
+import java.util.ArrayList;
+import java.util.List;
+
+@Component
+public class MySqlProductDao extends MySqlDaoBase implements ProductDao
+{
+    public MySqlProductDao(DataSource dataSource)
+    {
+<span class="nc" id="L18">        super(dataSource);</span>
+<span class="nc" id="L19">    }</span>
+
+    @Override
+    public List&lt;Product&gt; search(Integer categoryId, BigDecimal minPrice, BigDecimal maxPrice, String subCategory)
+    {
+<span class="nc" id="L24">        List&lt;Product&gt; products = new ArrayList&lt;&gt;();</span>
+
+<span class="nc" id="L26">        String sql = &quot;SELECT * FROM products &quot; +</span>
+                &quot;WHERE (category_id = ? OR ? = -1) &quot; +
+                &quot;   AND (price &gt;= ? OR ? = -1) &quot; +    // Adding the min price
+                &quot;   AND (price &lt;= ? OR ? = -1)&quot; +     // the max price
+                &quot;   AND (subcategory = ? OR ? = '') &quot;;
+
+<span class="nc bnc" id="L32" title="All 2 branches missed.">        categoryId = categoryId == null ? -1 : categoryId;</span>
+<span class="nc bnc" id="L33" title="All 2 branches missed.">        minPrice = minPrice == null ? new BigDecimal(&quot;-1&quot;) : minPrice;</span>
+<span class="nc bnc" id="L34" title="All 2 branches missed.">        maxPrice = maxPrice == null ? new BigDecimal(&quot;-1&quot;) : maxPrice;</span>
+<span class="nc bnc" id="L35" title="All 2 branches missed.">        subCategory = subCategory == null ? &quot;&quot; : subCategory;</span>
+
+<span class="nc" id="L37">        try (Connection connection = getConnection())</span>
+        {
+<span class="nc" id="L39">            PreparedStatement statement = connection.prepareStatement(sql);</span>
+<span class="nc" id="L40">            statement.setInt(1, categoryId);</span>
+<span class="nc" id="L41">            statement.setInt(2, categoryId);</span>
+<span class="nc" id="L42">            statement.setBigDecimal(3, minPrice);</span>
+<span class="nc" id="L43">            statement.setBigDecimal(4, minPrice);</span>
+<span class="nc" id="L44">            statement.setBigDecimal(5, maxPrice);</span>
+<span class="nc" id="L45">            statement.setBigDecimal(6, maxPrice);</span>
+<span class="nc" id="L46">            statement.setString(7,subCategory);</span>
+<span class="nc" id="L47">            statement.setString(8,subCategory);</span>
+
+<span class="nc" id="L49">            ResultSet row = statement.executeQuery();</span>
+
+<span class="nc bnc" id="L51" title="All 2 branches missed.">            while (row.next())</span>
+            {
+<span class="nc" id="L53">                Product product = mapRow(row);</span>
+<span class="nc" id="L54">                products.add(product);</span>
+<span class="nc" id="L55">            }</span>
+        }
+<span class="nc" id="L57">        catch (SQLException e)</span>
+        {
+<span class="nc" id="L59">            throw new RuntimeException(e);</span>
+<span class="nc" id="L60">        }</span>
+
+<span class="nc" id="L62">        return products;</span>
+    }
+
+    @Override
+    public List&lt;Product&gt; listByCategoryId(int categoryId)
+    {
+<span class="nc" id="L68">        List&lt;Product&gt; products = new ArrayList&lt;&gt;();</span>
+
+<span class="nc" id="L70">        String sql = &quot;SELECT * FROM products &quot; +</span>
+                    &quot; WHERE category_id = ? &quot;;
+
+<span class="nc" id="L73">        try (Connection connection = getConnection())</span>
+        {
+<span class="nc" id="L75">            PreparedStatement statement = connection.prepareStatement(sql);</span>
+<span class="nc" id="L76">            statement.setInt(1, categoryId);</span>
+
+<span class="nc" id="L78">            ResultSet row = statement.executeQuery();</span>
+
+<span class="nc bnc" id="L80" title="All 2 branches missed.">            while (row.next())</span>
+            {
+<span class="nc" id="L82">                Product product = mapRow(row);</span>
+<span class="nc" id="L83">                products.add(product);</span>
+<span class="nc" id="L84">            }</span>
+        }
+<span class="nc" id="L86">        catch (SQLException e)</span>
+        {
+<span class="nc" id="L88">            throw new RuntimeException(e);</span>
+<span class="nc" id="L89">        }</span>
+
+<span class="nc" id="L91">        return products;</span>
+    }
+
+
+    @Override
+    public Product getById(int productId)
+    {
+<span class="nc" id="L98">        String sql = &quot;SELECT * FROM products WHERE product_id = ?&quot;;</span>
+<span class="nc" id="L99">        try (Connection connection = getConnection())</span>
+        {
+<span class="nc" id="L101">            PreparedStatement statement = connection.prepareStatement(sql);</span>
+<span class="nc" id="L102">            statement.setInt(1, productId);</span>
+
+<span class="nc" id="L104">            ResultSet row = statement.executeQuery();</span>
+
+<span class="nc bnc" id="L106" title="All 2 branches missed.">            if (row.next())</span>
+            {
+<span class="nc" id="L108">                return mapRow(row);</span>
+            }
+<span class="nc bnc" id="L110" title="All 2 branches missed.">        }</span>
+<span class="nc" id="L111">        catch (SQLException e)</span>
+        {
+<span class="nc" id="L113">            throw new RuntimeException(e);</span>
+<span class="nc" id="L114">        }</span>
+<span class="nc" id="L115">        return null;</span>
+    }
+
+    @Override
+    public Product create(Product product)
+    {
+
+<span class="nc" id="L122">        String sql = &quot;INSERT INTO products(name, price, category_id, description, subcategory, image_url, stock, featured) &quot; +</span>
+                &quot; VALUES (?, ?, ?, ?, ?, ?, ?, ?);&quot;;
+
+<span class="nc" id="L125">        try (Connection connection = getConnection())</span>
+        {
+<span class="nc" id="L127">            PreparedStatement statement = connection.prepareStatement(sql, PreparedStatement.RETURN_GENERATED_KEYS);</span>
+<span class="nc" id="L128">            statement.setString(1, product.getName());</span>
+<span class="nc" id="L129">            statement.setBigDecimal(2, product.getPrice());</span>
+<span class="nc" id="L130">            statement.setInt(3, product.getCategoryId());</span>
+<span class="nc" id="L131">            statement.setString(4, product.getDescription());</span>
+<span class="nc" id="L132">            statement.setString(5, product.getSubCategory());</span>
+<span class="nc" id="L133">            statement.setString(6, product.getImageUrl());</span>
+<span class="nc" id="L134">            statement.setInt(7, product.getStock());</span>
+<span class="nc" id="L135">            statement.setBoolean(8, product.isFeatured());</span>
+
+<span class="nc" id="L137">            int rowsAffected = statement.executeUpdate();</span>
+
+<span class="nc bnc" id="L139" title="All 2 branches missed.">            if (rowsAffected &gt; 0) {</span>
+                // Retrieve the generated keys
+<span class="nc" id="L141">                ResultSet generatedKeys = statement.getGeneratedKeys();</span>
+
+<span class="nc bnc" id="L143" title="All 2 branches missed.">                if (generatedKeys.next()) {</span>
+                    // Retrieve the auto-incremented ID
+<span class="nc" id="L145">                    int orderId = generatedKeys.getInt(1);</span>
+
+                    // get the newly inserted category
+<span class="nc" id="L148">                    return getById(orderId);</span>
+                }
+            }
+<span class="nc bnc" id="L151" title="All 2 branches missed.">        }</span>
+<span class="nc" id="L152">        catch (SQLException e)</span>
+        {
+<span class="nc" id="L154">            throw new RuntimeException(e);</span>
+<span class="nc" id="L155">        }</span>
+<span class="nc" id="L156">        return null;</span>
+    }
+
+    @Override
+    public void update(int productId, Product product)
+    {
+<span class="nc" id="L162">        String sql = &quot;UPDATE products&quot; +</span>
+                &quot; SET name = ? &quot; +
+                &quot;   , price = ? &quot; +
+                &quot;   , category_id = ? &quot; +
+                &quot;   , description = ? &quot; +
+                &quot;   , subcategory = ? &quot; +
+                &quot;   , image_url = ? &quot; +
+                &quot;   , stock = ? &quot; +
+                &quot;   , featured = ? &quot; +
+                &quot; WHERE product_id = ?;&quot;;
+
+<span class="nc" id="L173">        try (Connection connection = getConnection())</span>
+        {
+<span class="nc" id="L175">            PreparedStatement statement = connection.prepareStatement(sql);</span>
+<span class="nc" id="L176">            statement.setString(1, product.getName());</span>
+<span class="nc" id="L177">            statement.setBigDecimal(2, product.getPrice());</span>
+<span class="nc" id="L178">            statement.setInt(3, product.getCategoryId());</span>
+<span class="nc" id="L179">            statement.setString(4, product.getDescription());</span>
+<span class="nc" id="L180">            statement.setString(5, product.getSubCategory());</span>
+<span class="nc" id="L181">            statement.setString(6, product.getImageUrl());</span>
+<span class="nc" id="L182">            statement.setInt(7, product.getStock());</span>
+<span class="nc" id="L183">            statement.setBoolean(8, product.isFeatured());</span>
+<span class="nc" id="L184">            statement.setInt(9, productId);</span>
+
+<span class="nc" id="L186">            statement.executeUpdate();</span>
+        }
+<span class="nc" id="L188">        catch (SQLException e)</span>
+        {
+<span class="nc" id="L190">            throw new RuntimeException(e);</span>
+<span class="nc" id="L191">        }</span>
+<span class="nc" id="L192">    }</span>
+
+    @Override
+    public void delete(int productId)
+    {
+
+<span class="nc" id="L198">        String sql = &quot;DELETE FROM products &quot; +</span>
+                &quot; WHERE product_id = ?;&quot;;
+
+<span class="nc" id="L201">        try (Connection connection = getConnection())</span>
+        {
+<span class="nc" id="L203">            PreparedStatement statement = connection.prepareStatement(sql);</span>
+<span class="nc" id="L204">            statement.setInt(1, productId);</span>
+
+<span class="nc" id="L206">            statement.executeUpdate();</span>
+        }
+<span class="nc" id="L208">        catch (SQLException e)</span>
+        {
+<span class="nc" id="L210">            throw new RuntimeException(e);</span>
+<span class="nc" id="L211">        }</span>
+<span class="nc" id="L212">    }</span>
+
+    protected static Product mapRow(ResultSet row) throws SQLException
+    {
+<span class="nc" id="L216">        int productId = row.getInt(&quot;product_id&quot;);</span>
+<span class="nc" id="L217">        String name = row.getString(&quot;name&quot;);</span>
+<span class="nc" id="L218">        BigDecimal price = row.getBigDecimal(&quot;price&quot;);</span>
+<span class="nc" id="L219">        int categoryId = row.getInt(&quot;category_id&quot;);</span>
+<span class="nc" id="L220">        String description = row.getString(&quot;description&quot;);</span>
+<span class="nc" id="L221">        String subCategory = row.getString(&quot;subcategory&quot;);</span>
+<span class="nc" id="L222">        int stock = row.getInt(&quot;stock&quot;);</span>
+<span class="nc" id="L223">        boolean isFeatured = row.getBoolean(&quot;featured&quot;);</span>
+<span class="nc" id="L224">        String imageUrl = row.getString(&quot;image_url&quot;);</span>
+
+<span class="nc" id="L226">        return new Product(productId, name, price, categoryId, description, subCategory, stock, isFeatured, imageUrl);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

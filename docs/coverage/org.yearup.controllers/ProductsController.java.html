@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ProductsController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">easyshop-capstone-starter</a> &gt; <a href="index.source.html" class="el_package">org.yearup.controllers</a> &gt; <span class="el_source">ProductsController.java</span></div><h1>ProductsController.java</h1><pre class="source lang-java linenums">package org.yearup.controllers;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
+import org.yearup.models.Product;
+import org.yearup.data.ProductDao;
+
+import java.math.BigDecimal;
+import java.util.List;
+
+@RestController
+@RequestMapping(&quot;products&quot;)
+@CrossOrigin
+public class ProductsController
+{
+    private ProductDao productDao;
+
+    @Autowired
+    public ProductsController(ProductDao productDao)
+<span class="nc" id="L23">    {</span>
+<span class="nc" id="L24">        this.productDao = productDao;</span>
+<span class="nc" id="L25">    }</span>
+
+    @GetMapping(&quot;&quot;)
+    @PreAuthorize(&quot;permitAll()&quot;)
+    public List&lt;Product&gt; search(@RequestParam(name=&quot;cat&quot;, required = false) Integer categoryId,
+                                @RequestParam(name=&quot;minPrice&quot;, required = false) BigDecimal minPrice,
+                                @RequestParam(name=&quot;maxPrice&quot;, required = false) BigDecimal maxPrice,
+                                @RequestParam(name=&quot;subCategory&quot;, required = false) String subCategory
+                                )
+    {
+        try
+        {
+<span class="nc" id="L37">            return productDao.search(categoryId, minPrice, maxPrice, subCategory);</span>
+        }
+<span class="nc" id="L39">        catch(Exception ex)</span>
+        {
+<span class="nc" id="L41">            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, &quot;Oops... our bad.&quot;);</span>
+        }
+    }
+
+    @GetMapping(&quot;{id}&quot;)
+    @PreAuthorize(&quot;permitAll()&quot;)
+    public Product getById(@PathVariable int id )
+    {
+        try
+        {
+<span class="nc" id="L51">            var product = productDao.getById(id);</span>
+
+<span class="nc bnc" id="L53" title="All 2 branches missed.">            if(product == null)</span>
+<span class="nc" id="L54">                throw new ResponseStatusException(HttpStatus.NOT_FOUND);</span>
+
+<span class="nc" id="L56">            return product;</span>
+        }
+<span class="nc" id="L58">        catch(Exception ex)</span>
+        {
+<span class="nc" id="L60">            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, &quot;Oops... our bad.&quot;);</span>
+        }
+    }
+
+    @PostMapping()
+    @PreAuthorize(&quot;hasRole('ROLE_ADMIN')&quot;)
+    public Product addProduct(@RequestBody Product product)
+    {
+        try
+        {
+<span class="nc" id="L70">            return productDao.create(product);</span>
+        }
+<span class="nc" id="L72">        catch(Exception ex)</span>
+        {
+<span class="nc" id="L74">            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, &quot;Oops... our bad.&quot;);</span>
+        }
+    }
+
+    @PutMapping(&quot;{id}&quot;)
+    @PreAuthorize(&quot;hasRole('ROLE_ADMIN')&quot;)
+    public void updateProduct(@PathVariable int id, @RequestBody Product product)
+    {
+        try
+        {
+<span class="nc" id="L84">            productDao.update(id,product); // Update this code to fix bug 2 - Update duplicates</span>
+        }
+<span class="nc" id="L86">        catch(Exception ex)</span>
+        {
+<span class="nc" id="L88">            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, &quot;Oops... our bad.&quot;);</span>
+<span class="nc" id="L89">        }</span>
+<span class="nc" id="L90">    }</span>
+
+    @DeleteMapping(&quot;{id}&quot;)
+    @PreAuthorize(&quot;hasRole('ROLE_ADMIN')&quot;)
+    public void deleteProduct(@PathVariable int id)
+    {
+        try
+        {
+<span class="nc" id="L98">            var product = productDao.getById(id);</span>
+
+<span class="nc bnc" id="L100" title="All 2 branches missed.">            if(product == null)</span>
+<span class="nc" id="L101">                throw new ResponseStatusException(HttpStatus.NOT_FOUND);</span>
+
+<span class="nc" id="L103">            productDao.delete(id);</span>
+        }
+<span class="nc" id="L105">        catch(Exception ex)</span>
+        {
+<span class="nc" id="L107">            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, &quot;Oops... our bad.&quot;);</span>
+<span class="nc" id="L108">        }</span>
+<span class="nc" id="L109">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>
