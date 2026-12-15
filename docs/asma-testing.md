@@ -96,3 +96,18 @@ verified through automated confirmation testing.
 SpotBugs analysis completed successfully.
 Manual database-backed black-box execution remains
 pending due to local database authentication issues.
+
+## JaCoCo Coverage Results
+
+Tool: JaCoCo 0.8.12
+
+- Overall instruction coverage: 7%
+- Overall branch coverage: 6%
+- Controller instruction coverage: 16%
+- Controller branch coverage: 31%
+- Authentication model instruction coverage: 36%
+- Automated tests: 5 passed, 0 failed
+
+Coverage is limited to the Accounts and Products
+automated test suite, not the entire team's tests.
+
