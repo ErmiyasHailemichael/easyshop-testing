@@ -69,3 +69,15 @@ Command: mvn -Dtest=AccountsProductsTest test
 
 Both failures confirm the exception-handling
 defects identified during manual code review.
+
+## Defect Fix Verification
+
+Commit: 366c0c5
+
+Changes:
+- Reject mismatched registration passwords.
+- Reject privileged roles during public registration.
+- Return 400 for duplicate usernames.
+- Return 404 for missing products.
+
+SpotBugs analysis completed successfully.
