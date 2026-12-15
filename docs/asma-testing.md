@@ -48,3 +48,24 @@ AccountsProductsTest covers successful registration, duplicate username branch a
 ## AI assistance log
 Actual user prompt: “do it from here” (following request to complete Accounts & Products testing). AI inspected source, drafted documentation and tests. Human review and execution remain necessary.
 Suggested follow-up prompt (not executed): “Review the registration decision table for missing partitions and distinguish static findings from executed evidence.”
+
+## Actual Test Execution Results
+
+Date: December 14, 2026
+Environment: Java 17, Maven 3.10.3
+Command: mvn -Dtest=AccountsProductsTest test
+
+- Total tests: 3
+- Passed: 1
+- Failed: 2
+- Errors: 0
+- Skipped: 0
+
+| Test | Expected | Actual | Result |
+|---|---|---|---|
+| Successful registration | 201 | 201 | PASS |
+| Duplicate username | 400 | 500 | FAIL |
+| Missing product | 404 | 500 | FAIL |
+
+Both failures confirm the exception-handling
+defects identified during manual code review.
