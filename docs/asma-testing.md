@@ -1,0 +1,50 @@
+# Accounts & Products Testing — Asma Begum
+
+## Manual code review
+Reviewed AuthenticationController.register and login, RegisterUserDto, MySqlUserDao.create, and ProductsController.getById. Findings are static observations, not runtime results.
+
+- Critical: register trusts the client-supplied role; MySqlUserDao persists it. Assign USER server-side for public registration.
+- High: confirmPassword is only checked for nonemptiness by the DTO; register never compares it to password. Reject mismatches before writing data.
+- Medium: duplicate username raises BAD_REQUEST inside a broad catch, which replaces it with INTERNAL_SERVER_ERROR. Preserve ResponseStatusException.
+- Medium: product lookup similarly converts NOT_FOUND to INTERNAL_SERVER_ERROR.
+- Medium: user and profile creation are separate operations; investigate transactional rollback if profile creation fails.
+- Positive: DAO uses parameterized SQL and BCrypt password hashing.
+
+## Black-box technique 1: registration decision table
+Use a fresh local test database and unique usernames for each case. All unspecified fields are nonempty. Expected behavior is the proposed secure contract; actual outcomes are not executed.
+
+| ID | Username exists | Passwords match | Role | Expected |
+|---|---|---|---|---|
+| R1 | No | Yes | USER | 201, user and profile created |
+| R2 | Yes | Yes | USER | 400, no new account |
+| R3 | No | No | USER | 400, no new account |
+| R4 | No | Yes | ADMIN | 400/403, no privileged account |
+
+Send POST /register with username, password, confirmPassword and role as JSON. For R2 repeat an existing username. Verify response and database state.
+
+## Black-box technique 2: price equivalence partitioning
+Use GET /products with a controlled catalog containing prices 10, 30 and 60. Expected invalid-range behavior is a proposed requirement, not documented API behavior.
+
+| ID | Query | Partition | Expected |
+|---|---|---|---|
+| P1 | minPrice=20&maxPrice=50 | Valid range | 200, only price 30 |
+| P2 | minPrice=70&maxPrice=90 | Valid range without matches | 200, empty list |
+| P3 | minPrice=abc | Invalid numeric type | 400 |
+| P4 | minPrice=50&maxPrice=20 | Reversed range | Proposed 400; confirm with team |
+| P5 | no parameters | Unbounded | 200, all fixture products |
+
+All nine cases: NOT RUN. Record actual status, body and pass/fail after execution.
+
+## Defect reports
+### AP-01 — Public registration trusts role (Critical)
+Precondition: authorized local test environment, unused username. Submit POST /register with matching nonempty passwords and role ADMIN. Expected: reject privileged role or force USER. Static observation: controller forwards role to User constructor and MySqlUserDao writes role to database. Runtime reproduction pending. Fix: enforce server-side role assignment and add regression tests.
+
+### AP-02 — Password confirmation ignored (High)
+Precondition: unused username in local test environment. Submit POST /register with different nonempty password and confirmPassword values and role USER. Expected: 400 and no account/profile. Static observation: DTO checks nonemptiness only; controller never reads confirmPassword. Runtime reproduction pending. Fix: compare values before DAO calls.
+
+## White-box tests
+AccountsProductsTest covers successful registration, duplicate username branch and missing product branch. The latter two assert intended HTTP semantics and are expected to fail against the reviewed code. Mockito isolates DAOs; no live database needed. Run `./mvnw -Dtest=AccountsProductsTest test` (or `bash mvnw -Dtest=AccountsProductsTest test`). Actual results pending.
+
+## AI assistance log
+Actual user prompt: “do it from here” (following request to complete Accounts & Products testing). AI inspected source, drafted documentation and tests. Human review and execution remain necessary.
+Suggested follow-up prompt (not executed): “Review the registration decision table for missing partitions and distinguish static findings from executed evidence.”
