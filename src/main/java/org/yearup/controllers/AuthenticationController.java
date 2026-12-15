@@ -72,6 +72,20 @@ public class AuthenticationController {
 
         try
         {
+            if (!java.util.Objects.equals(
+                newUser.getPassword(),
+                newUser.getConfirmPassword())) {
+                throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Passwords do not match.");
+            }
+
+            if (!"USER".equals(newUser.getRole())) {
+                throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Invalid registration role.");
+            }
+
             boolean exists = userDao.exists(newUser.getUsername());
             if (exists)
             {
@@ -79,7 +93,7 @@ public class AuthenticationController {
             }
 
             // create user
-            User user = userDao.create(new User(0, newUser.getUsername(), newUser.getPassword(), newUser.getRole()));
+            User user = userDao.create(new User(0, newUser.getUsername(), newUser.getPassword(), "USER"));
 
             // create profile
             Profile profile = new Profile();
@@ -87,6 +101,10 @@ public class AuthenticationController {
             profileDao.create(profile);
 
             return new ResponseEntity<>(user, HttpStatus.CREATED);
+        }
+        catch (ResponseStatusException e)
+        {
+            throw e;
         }
         catch (Exception e)
         {
