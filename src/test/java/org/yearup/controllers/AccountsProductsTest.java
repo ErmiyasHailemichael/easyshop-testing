@@ -55,4 +55,28 @@ class AccountsProductsTest {
         verify(products).getById(999);
         assertEquals(HttpStatus.NOT_FOUND, error.getStatus());
     }
+
+    @Test
+    void rejectAdminRegistration() {
+        var dto = registration();
+        dto.setRole("ADMIN");
+        var error = assertThrows(
+            ResponseStatusException.class,
+            () -> auth.register(dto));
+        assertEquals(HttpStatus.BAD_REQUEST,
+            error.getStatus());
+        verifyNoInteractions(users, profiles);
+    }
+
+    @Test
+    void rejectPasswordMismatch() {
+        var dto = registration();
+        dto.setConfirmPassword("different-password");
+        var error = assertThrows(
+            ResponseStatusException.class,
+            () -> auth.register(dto));
+        assertEquals(HttpStatus.BAD_REQUEST,
+            error.getStatus());
+        verifyNoInteractions(users, profiles);
+    }
 }
